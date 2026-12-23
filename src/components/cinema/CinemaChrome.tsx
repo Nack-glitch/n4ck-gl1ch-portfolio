@@ -6,9 +6,9 @@ import {
   useScroll,
   useSpring,
 } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, Volume2, VolumeX, X } from "lucide-react";
 import { PORTFOLIO_DATA, SceneId } from "../../data/portfolioData";
-import { tactileAudio } from "../../lib/sound";
+import { backgroundAudio, tactileAudio } from "../../lib/sound";
 import { cn } from "../../lib/utils";
 
 interface CinemaChromeProps {
@@ -46,6 +46,7 @@ export function CinemaChrome({
   const timecodeRef = useRef<HTMLSpanElement>(null);
   const percentRef = useRef<HTMLSpanElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(false);
 
   // Update SMPTE timecode directly on DOM node for zero-jank 60fps updates
   useMotionValueEvent(smoothProgress, "change", (latest) => {
@@ -71,6 +72,12 @@ export function CinemaChrome({
     tactileAudio.playClick();
     setMobileMenuOpen(false);
     onJumpToScene(id);
+  };
+
+  const handleMusicToggle = async () => {
+    tactileAudio.playClick();
+    const playing = await backgroundAudio.toggle();
+    setMusicPlaying(playing);
   };
 
   return (
@@ -144,6 +151,21 @@ export function CinemaChrome({
               <span className="w-1.5 h-1.5 rounded-full bg-[#FF5733] animate-rec-dot shadow-[0_0_8px_#FF5733]" />
               <span>REC</span>
             </span>
+
+            <button
+              type="button"
+              onClick={handleMusicToggle}
+              aria-label={musicPlaying ? "Pause Endegena music" : "Play Endegena music"}
+              aria-pressed={musicPlaying}
+              title={musicPlaying ? "Pause Endegena" : "Play Endegena"}
+              className="inline-flex items-center justify-center w-8 h-8 rounded border border-[#F4F4F6]/15 bg-[#111116]/90 text-[#F4F4F6] transition-colors hover:border-[#FF5733]/70 hover:text-[#FF5733]"
+            >
+              {musicPlaying ? (
+                <Volume2 className="w-4 h-4" />
+              ) : (
+                <VolumeX className="w-4 h-4" />
+              )}
+            </button>
 
             <button
               type="button"

@@ -104,3 +104,47 @@ class TactileAudio {
 }
 
 export const tactileAudio = new TactileAudio();
+
+class BackgroundAudio {
+  private audio: HTMLAudioElement | null = null;
+
+  public isPlaying(): boolean {
+    return this.audio ? !this.audio.paused : false;
+  }
+
+  private ensureAudio(): HTMLAudioElement | null {
+    if (typeof window === "undefined") return null;
+    if (!this.audio) {
+      this.audio = new Audio("/endegena.mp3");
+      this.audio.loop = true;
+      this.audio.preload = "metadata";
+      this.audio.volume = 0.42;
+    }
+    return this.audio;
+  }
+
+  public async play(): Promise<boolean> {
+    const audio = this.ensureAudio();
+    if (!audio) return false;
+    try {
+      await audio.play();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  public pause(): void {
+    this.ensureAudio()?.pause();
+  }
+
+  public async toggle(): Promise<boolean> {
+    if (this.isPlaying()) {
+      this.pause();
+      return false;
+    }
+    return this.play();
+  }
+}
+
+export const backgroundAudio = new BackgroundAudio();

@@ -116,6 +116,16 @@ export const MUSIC_TRACKS = [
     artist: "Tsegaab Alemu",
     src: "/endegena.mp3",
   },
+  {
+    title: "Hidhaa Hikaa",
+    artist: "Bereket Megersa",
+    src: "/hidhaa-hikaa.mp3",
+  },
+  {
+    title: "እኔ ያልዘመርኩኝ",
+    artist: "Sofia Shibabaw",
+    src: "/ene-yalzemeerkugn.mp3",
+  },
 ] as const;
 
 class BackgroundAudio {

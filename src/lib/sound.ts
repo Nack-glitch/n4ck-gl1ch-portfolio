@@ -105,17 +105,45 @@ class TactileAudio {
 
 export const tactileAudio = new TactileAudio();
 
+export const MUSIC_TRACKS = [
+  {
+    title: "GOD IS GOOD",
+    artist: "Forrest Frank",
+    src: "/god-is-good.mp3",
+  },
+  {
+    title: "Endegena",
+    artist: "Tsegaab Alemu",
+    src: "/endegena.mp3",
+  },
+] as const;
+
 class BackgroundAudio {
   private audio: HTMLAudioElement | null = null;
+  private currentTrackIndex = 0;
 
   public isPlaying(): boolean {
     return this.audio ? !this.audio.paused : false;
   }
 
+  public setTrack(index: number): boolean {
+    if (!Number.isInteger(index) || index < 0 || index >= MUSIC_TRACKS.length) {
+      return false;
+    }
+
+    const audio = this.ensureAudio();
+    if (!audio) return false;
+    this.currentTrackIndex = index;
+    audio.pause();
+    audio.src = MUSIC_TRACKS[index].src;
+    audio.load();
+    return true;
+  }
+
   private ensureAudio(): HTMLAudioElement | null {
     if (typeof window === "undefined") return null;
     if (!this.audio) {
-      this.audio = new Audio("/endegena.mp3");
+      this.audio = new Audio(MUSIC_TRACKS[this.currentTrackIndex].src);
       this.audio.loop = true;
       this.audio.preload = "metadata";
       this.audio.volume = 0.42;
@@ -143,6 +171,11 @@ class BackgroundAudio {
       this.pause();
       return false;
     }
+    return this.play();
+  }
+
+  public async playTrack(index: number): Promise<boolean> {
+    if (!this.setTrack(index)) return false;
     return this.play();
   }
 }

@@ -6,9 +6,9 @@ import {
   useScroll,
   useSpring,
 } from "framer-motion";
-import { Menu, Volume2, VolumeX, X } from "lucide-react";
+import { ListMusic, Menu, Pause, Play, X } from "lucide-react";
 import { PORTFOLIO_DATA, SceneId } from "../../data/portfolioData";
-import { backgroundAudio, tactileAudio } from "../../lib/sound";
+import { backgroundAudio, MUSIC_TRACKS, tactileAudio } from "../../lib/sound";
 import { cn } from "../../lib/utils";
 
 interface CinemaChromeProps {
@@ -47,6 +47,8 @@ export function CinemaChrome({
   const percentRef = useRef<HTMLSpanElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
+  const [playlistOpen, setPlaylistOpen] = useState(false);
+  const [selectedTrack, setSelectedTrack] = useState(0);
 
   // Update SMPTE timecode directly on DOM node for zero-jank 60fps updates
   useMotionValueEvent(smoothProgress, "change", (latest) => {
@@ -78,6 +80,13 @@ export function CinemaChrome({
     tactileAudio.playClick();
     const playing = await backgroundAudio.toggle();
     setMusicPlaying(playing);
+  };
+
+  const handleTrackSelect = async (index: number) => {
+    tactileAudio.playClick();
+    setSelectedTrack(index);
+    setPlaylistOpen(false);
+    setMusicPlaying(await backgroundAudio.playTrack(index));
   };
 
   return (
@@ -152,20 +161,79 @@ export function CinemaChrome({
               <span>REC</span>
             </span>
 
-            <button
-              type="button"
-              onClick={handleMusicToggle}
-              aria-label={musicPlaying ? "Pause Endegena music" : "Play Endegena music"}
-              aria-pressed={musicPlaying}
-              title={musicPlaying ? "Pause Endegena" : "Play Endegena"}
-              className="inline-flex items-center justify-center w-8 h-8 rounded border border-[#F4F4F6]/15 bg-[#111116]/90 text-[#F4F4F6] transition-colors hover:border-[#FF5733]/70 hover:text-[#FF5733]"
-            >
-              {musicPlaying ? (
-                <Volume2 className="w-4 h-4" />
-              ) : (
-                <VolumeX className="w-4 h-4" />
+            <div className="relative flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleMusicToggle}
+                aria-label={
+                  musicPlaying
+                    ? `Pause ${MUSIC_TRACKS[selectedTrack].title}`
+                    : `Play ${MUSIC_TRACKS[selectedTrack].title}`
+                }
+                aria-pressed={musicPlaying}
+                title={musicPlaying ? "Pause music" : "Play music"}
+                className="inline-flex items-center justify-center w-8 h-8 rounded border border-[#F4F4F6]/15 bg-[#111116]/90 text-[#F4F4F6] transition-colors hover:border-[#FF5733]/70 hover:text-[#FF5733]"
+              >
+                {musicPlaying ? (
+                  <Pause className="w-4 h-4" />
+                ) : (
+                  <Play className="w-4 h-4" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPlaylistOpen((open) => !open)}
+                aria-label="Open music playlist"
+                aria-expanded={playlistOpen}
+                aria-controls="music-playlist"
+                title="Music playlist"
+                className="inline-flex items-center justify-center w-8 h-8 rounded border border-[#F4F4F6]/15 bg-[#111116]/90 text-[#F4F4F6] transition-colors hover:border-[#FF5733]/70 hover:text-[#FF5733]"
+              >
+                <ListMusic className="w-4 h-4" />
+              </button>
+
+              {playlistOpen && (
+                <div
+                  id="music-playlist"
+                  role="region"
+                  aria-label="Music playlist"
+                  className="absolute right-0 top-full mt-2 w-64 rounded border border-[#F4F4F6]/15 bg-[#070709]/95 p-2 shadow-xl backdrop-blur-xl"
+                >
+                  <p className="px-2 py-1.5 font-mono-tech text-[9px] uppercase tracking-[0.18em] text-[#8A8A98]">
+                    Now playing · Playlist
+                  </p>
+                  {MUSIC_TRACKS.map((track, index) => (
+                    <button
+                      key={track.src}
+                      type="button"
+                      onClick={() => void handleTrackSelect(index)}
+                      aria-pressed={selectedTrack === index}
+                      className={cn(
+                        "flex w-full items-center justify-between gap-3 rounded px-2 py-2 text-left transition-colors",
+                        selectedTrack === index
+                          ? "bg-[#111116] text-[#FF5733]"
+                          : "text-[#F4F4F6] hover:bg-[#111116]"
+                      )}
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate font-mono-tech text-[11px] uppercase tracking-[0.1em]">
+                          {track.title}
+                        </span>
+                        <span className="block truncate text-[10px] text-[#8A8A98]">
+                          {track.artist}
+                        </span>
+                      </span>
+                      {selectedTrack === index && musicPlaying && (
+                        <span className="shrink-0 font-mono-tech text-[9px] tracking-[0.12em]">
+                          PLAYING
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
               )}
-            </button>
+            </div>
 
             <button
               type="button"

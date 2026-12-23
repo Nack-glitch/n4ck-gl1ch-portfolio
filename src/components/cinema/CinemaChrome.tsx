@@ -104,11 +104,13 @@ export function CinemaChrome({
             data-cursor="HOME"
             className="inline-flex items-center gap-2.5 text-[#F4F4F6] group whitespace-nowrap shrink-0"
           >
-            <span className="relative flex items-center justify-center w-6 h-6 rounded border border-[#F4F4F6]/20 group-hover:border-[#FF5733] transition-colors">
-              <span className="font-mono-tech text-[10px] font-bold text-[#F4F4F6]">
-                N
-              </span>
-              <span className="absolute -bottom-0.5 -right-0.5 w-1.5 h-1.5 bg-[#FF5733] shadow-[0_0_8px_#FF5733]" />
+            <span className="relative flex items-center justify-center w-7 h-7 rounded border border-[#F4F4F6]/20 overflow-hidden bg-[#070709] group-hover:border-[#FF5733] transition-colors">
+              <img
+                src="/favicon.png"
+                alt=""
+                aria-hidden="true"
+                className="w-full h-full object-cover"
+              />
             </span>
             <span className="font-display font-extrabold tracking-[-0.02em] text-xs md:text-[13px]">
               {PORTFOLIO_DATA.personal.brand}
